@@ -11,7 +11,11 @@ _tunnelblickctl() {
         return
       fi
       local commands
-      commands="$("${1}" help | awk 'f;/SUBCOMMANDS/{f=1}' | awk '{ print $1 }')"
+      commands="$("${1}" help | awk '
+        /^Commands:$/ { commands = 1; next }
+        commands && !NF { exit }
+        commands { print $1 }
+      ')"
       commands="${commands} ls"
       COMPREPLY=($(compgen -W  "${commands}" -- "${cur}"))
       return
